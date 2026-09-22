@@ -24,3 +24,33 @@ export type ImageRef = z.infer<typeof imageRefSchema>;
 export function focalToObjectPosition(img: Pick<ImageRef, 'focalX' | 'focalY'>): string {
   return `${Math.round(img.focalX * 100)}% ${Math.round(img.focalY * 100)}%`;
 }
+
+/** Storage key of an asset-pipeline URL (absolute, relative, or bare key); null for any other image. */
+const ASSET_KEY =
+  /(?:^|\/)(sites\/[0-9a-f-]{36}\/assets\/[0-9a-f-]{36}\/[a-z0-9]+\.[a-z0-9]{2,4})$/i;
+export function assetKey(src: string): string | null {
+  return ASSET_KEY.exec(src)?.[1] ?? null;
+}
+
+/**
+ * Point an asset URL at this environment's asset base. Documents store the URL of whichever worker took the
+ * upload, so the same content must render from local, staging or a CDN domain without rewriting the data.
+ * Non-asset sources (demo images, external embeds) pass through untouched.
+ */
+export function resolveAssetUrl(src: string, base: string): string {
+  const key = assetKey(src);
+  return key ? `${base.replace(/\/+$/, '')}/${key}` : src;
+}
+
+/** Deep copy of any document with every `src` string (ImageRef, srcset sources, posters) resolved against `base`. */
+export function resolveAssetUrls<T>(value: T, base: string): T {
+  if (Array.isArray(value)) return value.map((v) => resolveAssetUrls(v, base)) as T;
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>))
+      out[k] =
+        k === 'src' && typeof v === 'string' ? resolveAssetUrl(v, base) : resolveAssetUrls(v, base);
+    return out as T;
+  }
+  return value;
+}

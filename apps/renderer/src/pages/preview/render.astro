@@ -3,9 +3,10 @@
  * POST a PreviewRenderPayload, receive the full page HTML rendered by the same components as
  * production. Same-origin only (Astro's CSRF origin check), never cached, never indexed.
  */
-import { previewRenderPayloadSchema } from '@siteos/schemas';
+import { previewRenderPayloadSchema, resolveAssetUrls } from '@siteos/schemas';
 import PageRenderer from '../../components/PageRenderer.astro';
 import Site from '../../layouts/Site.astro';
+import { ASSET_BASE } from '../../lib/content.ts';
 
 if (Astro.request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } });
 
@@ -20,7 +21,9 @@ if (!parsed.success) {
   const errors = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`);
   return new Response(JSON.stringify({ error: 'Invalid preview payload', errors }), { status: 400, headers: { 'Content-Type': 'application/json' } });
 }
-const { page, theme, pages } = parsed.data;
+const { theme, pages } = parsed.data;
+// Drafts carry the asset URLs of whichever worker took the upload; render them from this environment's base.
+const page = resolveAssetUrls(parsed.data.page, ASSET_BASE);
 Astro.response.headers.set('Cache-Control', 'no-store');
 Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 ---

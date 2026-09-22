@@ -173,8 +173,10 @@ export async function deleteAssetObjects(siteId: string, keys: string[]): Promis
   });
 }
 
+/** Where this environment serves asset bytes. */
+export const ASSET_BASE = import.meta.env.VITE_ASSET_BASE_URL ?? `${EDGE_ORIGIN}/assets`;
+
 /** Public URL for a stored variant key. */
 export function assetUrl(key: string): string {
-  const base = import.meta.env.VITE_ASSET_BASE_URL ?? `${EDGE_ORIGIN}/assets`;
-  return `${base}/${key}`;
+  return `${ASSET_BASE}/${key}`;
 }

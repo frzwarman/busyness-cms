@@ -64,3 +64,14 @@ pnpm deploy
 ```
 
 Locally, `wrangler dev` uses an in-process R2 simulation and reads secrets from `apps/edge/.dev.vars`.
+
+## Environment-independent URLs
+
+An `ImageRef` stores the URL the edge worker returned at upload time, so content created against a local
+worker carries `http://localhost:8787/assets/…`. Rather than rewriting documents when the asset origin changes,
+every consumer rebases asset URLs onto its own base at read time with `resolveAssetUrls` from `@siteos/schemas`:
+the renderer does it in its content source (public pages, the JSON API) and in the preview route, the Studio in
+its image thumbnails. The base is `PUBLIC_ASSET_BASE_URL` (renderer) / `VITE_ASSET_BASE_URL` (Studio), falling
+back to the edge worker's `/assets`. Only the storage key `sites/<site>/assets/<asset>/<variant>` is significant;
+demo images and external embeds pass through unchanged. Bytes still have to exist in that environment's bucket.
+

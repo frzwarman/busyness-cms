@@ -9,4 +9,6 @@ interface ImportMetaEnv {
   readonly PUBLIC_PLATFORM_DOMAIN?: string;
   /** Edge worker origin that receives form submissions. */
   readonly PUBLIC_EDGE_ORIGIN?: string;
+  /** Where asset bytes are served from; defaults to `${PUBLIC_EDGE_ORIGIN}/assets`. */
+  readonly PUBLIC_ASSET_BASE_URL?: string;
 }

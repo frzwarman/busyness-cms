@@ -3,17 +3,31 @@ import {
   createSupabaseContentSource,
   siteSlugSchema,
 } from '@siteos/content-sdk';
+import { resolveAssetUrls } from '@siteos/schemas';
+
+/** Where this environment serves asset bytes; stored asset URLs are rebased onto it at render time. */
+export const ASSET_BASE =
+  import.meta.env.PUBLIC_ASSET_BASE_URL ||
+  `${import.meta.env.PUBLIC_EDGE_ORIGIN ?? 'http://localhost:8787'}/assets`;
 
 let source: ContentSource | null = null;
 
-/** Published-content source. Publishable key only; the RPCs it calls can never return drafts. */
+/**
+ * Published-content source. Publishable key only; the RPCs it calls can never return drafts. Every document
+ * comes back with asset URLs resolved for this environment (see resolveAssetUrls).
+ */
 export function content(): ContentSource {
   if (source) return source;
   const url = import.meta.env.SUPABASE_URL;
   const key = import.meta.env.SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key)
     throw new Error('Renderer needs SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (see .env.example).');
-  source = createSupabaseContentSource(url, key);
+  const raw = createSupabaseContentSource(url, key);
+  source = {
+    getSite: async (slug) => resolveAssetUrls(await raw.getSite(slug), ASSET_BASE),
+    getPage: async (slug, path) => resolveAssetUrls(await raw.getPage(slug, path), ASSET_BASE),
+    getRedirect: (slug, path) => raw.getRedirect(slug, path),
+  };
   return source;
 }
 

@@ -1,10 +1,11 @@
-import type { ImageRef } from '@siteos/schemas';
+import { type ImageRef, resolveAssetUrl } from '@siteos/schemas';
 import { AlertTriangle, ImagePlus, Images, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { ASSET_BASE } from '@/lib/assets/upload';
 import { PREVIEW_ORIGIN } from '@/lib/preview-bridge';
 import { imageRefFromAsset } from '../assets/AssetLibrary';
 import { AssetPickerDialog } from '../assets/AssetPickerDialog';
@@ -47,7 +48,10 @@ export function ImageControl({
       </>
     );
   }
-  const src = value.src.startsWith('/') ? `${PREVIEW_ORIGIN}${value.src}` : value.src;
+  // Demo images live on the renderer; asset URLs are rebased onto this environment's asset base.
+  const src = value.src.startsWith('/')
+    ? `${PREVIEW_ORIGIN}${value.src}`
+    : resolveAssetUrl(value.src, ASSET_BASE);
   const altMissing = !value.decorative && value.alt.trim() === '';
 
   const setFocal = (e: React.MouseEvent<HTMLButtonElement>) => {
