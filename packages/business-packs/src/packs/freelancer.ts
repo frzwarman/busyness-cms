@@ -1,3 +1,4 @@
+import { drawings } from '../images.ts';
 import type { BusinessPack } from '../types.ts';
 
 export const freelancer: BusinessPack = {
@@ -8,6 +9,8 @@ export const freelancer: BusinessPack = {
   suggestedPreset: 'minimal',
   structuredDataType: 'ProfessionalService',
   homeSections: ['hero', 'services', 'portfolio', 'process', 'testimonials', 'faq', 'cta'],
+  hero: { variant: 'editorial', height: 'large', media: false },
+  images: [drawings.reminder, drawings.schedule, drawings.reminder, drawings.clock],
   suggestedPages: [
     {
       key: 'home',
@@ -52,6 +55,7 @@ export const freelancer: BusinessPack = {
         'Research, UX and interface design for startups and internal tools. One person, senior, hands-on, from first sketch to shipped screens.',
       primaryCta: 'Start a conversation',
       secondaryCta: 'See my work',
+      secondaryPage: 'work',
     },
     about: {
       eyebrow: 'About',

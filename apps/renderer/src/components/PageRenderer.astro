@@ -10,10 +10,12 @@ import SectionRenderer from './SectionRenderer.astro';
 interface Props { page: PageDocument; theme: ThemeTokens; pages: PageSummary[]; mode: 'public' | 'preview'; submittedFormId?: string }
 const { page, pages, mode, submittedFormId } = Astro.props;
 const visible = page.sections.filter((s) => !s.hidden);
+// The navigation is a band of text: the first picture belongs to the section under it.
+const first = visible.findIndex((s) => s.type !== 'navbar' && s.type !== 'announcement-bar');
 const formsEndpoint = import.meta.env.PUBLIC_EDGE_ORIGIN;
 ---
 <main id="main">
   {visible.map((section, i) => (
-    <SectionRenderer section={section} ctx={createRenderContext({ mode, pages, isFirst: i === 0, formsEndpoint, pageSlug: page.slug, submittedFormId })} />
+    <SectionRenderer section={section} ctx={createRenderContext({ mode, pages, isFirst: i === first, formsEndpoint, pageSlug: page.slug, submittedFormId })} />
   ))}
 </main>

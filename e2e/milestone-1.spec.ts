@@ -11,7 +11,7 @@ test.skip(
 
 /** Sign in, open the first site's home page, and reset the hero heading so tests start from known content. */
 async function openEditor(page: Page): Promise<FrameLocator> {
-  await page.goto('/login');
+  await page.goto('/sign-in');
   await page.getByLabel('Email').fill(email ?? '');
   await page.getByLabel('Password').fill(password ?? '');
   await page.getByRole('button', { name: 'Sign in' }).click();

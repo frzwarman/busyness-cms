@@ -8,14 +8,17 @@ import {
   Palette,
   Settings,
 } from 'lucide-react';
-import { useState } from 'react';
-import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { isDemo } from '@/lib/mode';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { cn } from '@/lib/utils';
 import { AssetLibrary } from './assets/AssetLibrary';
 import { BrandPanel } from './BrandPanel';
 import { ContentPanel } from './content/ContentPanel';
+import { useEditor } from './EditorProvider';
 import { FormsPanel } from './forms/FormsPanel';
 import { HealthPanel } from './health/HealthPanel';
 import { Inspector } from './Inspector';
@@ -106,8 +109,16 @@ export function EditorShell() {
   const [rightOpen, setRightOpen] = useState(false);
   // Tailwind `lg`. Each panel is mounted once (inline or as a sheet) so field ids and labels stay unique.
   const desktop = useMediaQuery('(min-width: 64rem)');
+  const { focusRequest } = useEditor();
+  useEffect(() => {
+    if (!focusRequest) return;
+    setLeftOpen(false);
+    setRightOpen(true); // a tap in the page opens its settings
+  }, [focusRequest]);
+  const settingsOpen = !desktop && rightOpen;
   return (
     <div className="flex h-dvh flex-col bg-background text-foreground">
+      {isDemo && <DemoBar />}
       <TopBar onOpenLeft={() => setLeftOpen(true)} onOpenRight={() => setRightOpen(true)} />
       <div className="flex min-h-0 flex-1">
         {desktop && (
@@ -115,7 +126,8 @@ export function EditorShell() {
             <LeftPanel tool={tool} setTool={setTool} />
           </aside>
         )}
-        <main className="min-w-0 flex-1 bg-muted/40">
+        {/* The page keeps the room above the open settings, so every change is seen while it is made. */}
+        <main className={cn('min-w-0 flex-1 bg-muted/40', settingsOpen && 'pb-[52dvh]')}>
           <Preview />
         </main>
         {desktop && (
@@ -127,20 +139,67 @@ export function EditorShell() {
       {!desktop && (
         <>
           <Sheet open={leftOpen} onOpenChange={setLeftOpen}>
-            <SheetContent side="left" className="w-[22rem] p-0">
-              <SheetTitle className="sr-only">Site tools</SheetTitle>
-              <LeftPanel tool={tool} setTool={setTool} />
+            <SheetContent
+              side="left"
+              showCloseButton={false}
+              className="gap-0 p-0 data-[side=left]:w-[22rem] data-[side=left]:max-w-[92vw]"
+            >
+              <SheetBar title="Site tools" />
+              <div className="min-h-0 flex-1">
+                <LeftPanel tool={tool} setTool={setTool} />
+              </div>
             </SheetContent>
           </Sheet>
-          <Sheet open={rightOpen} onOpenChange={setRightOpen}>
-            <SheetContent side="right" className="w-80 p-0">
-              <SheetTitle className="sr-only">Section settings</SheetTitle>
-              <Inspector />
+          <Sheet open={rightOpen} onOpenChange={setRightOpen} modal={false}>
+            <SheetContent
+              side="bottom"
+              showCloseButton={false}
+              aria-describedby={undefined}
+              onOpenAutoFocus={(e) => e.preventDefault()}
+              className="gap-0 rounded-t-2xl p-0 data-[side=bottom]:h-[52dvh]"
+            >
+              <SheetBar title="Section settings" />
+              <div className="min-h-0 flex-1">
+                <Inspector />
+              </div>
             </SheetContent>
           </Sheet>
         </>
       )}
       <SectionPicker />
+    </div>
+  );
+}
+
+/** Closing has a row of its own, away from the buttons that change or delete something. */
+function SheetBar({ title }: { title: string }) {
+  return (
+    <div className="flex h-11 shrink-0 items-center justify-between border-b pl-4">
+      <SheetTitle className="text-sm">{title}</SheetTitle>
+      <SheetClose asChild>
+        <Button variant="ghost" className="h-11 rounded-none px-4">
+          Done
+        </Button>
+      </SheetClose>
+    </div>
+  );
+}
+
+function DemoBar() {
+  return (
+    <div className="flex h-9 shrink-0 items-center justify-center gap-x-2 border-b bg-muted px-3 text-xs">
+      <span>Demo. Saved only in this browser.</span>
+      <button
+        type="button"
+        className="h-9 px-1 font-medium underline underline-offset-4"
+        onClick={async () => {
+          if (!window.confirm('Throw this site away and begin again at the front door?')) return;
+          (await import('@/demo/backend')).resetDemo();
+          window.location.assign('/');
+        }}
+      >
+        Start over
+      </button>
     </div>
   );
 }

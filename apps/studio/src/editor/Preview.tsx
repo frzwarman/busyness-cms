@@ -6,13 +6,14 @@ import {
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { PREVIEW_URL, usePreviewBridge } from '@/lib/preview-bridge';
 import { useDebouncedEffect } from '@/lib/use-debounced-effect';
 import { cn } from '@/lib/utils';
 import { useResolvedDocument } from './content/content-queries';
 import { useEditor } from './EditorProvider';
 
-const widths = { desktop: undefined, tablet: 820, mobile: 390 } as const;
+const widths = { desktop: 1280, tablet: 820, mobile: 390 } as const;
 
 export function Preview() {
   const { state, theme, pages, device, requestFocus, setPageWeight } = useEditor();
@@ -84,27 +85,67 @@ export function Preview() {
     setReloadKey((k) => k + 1);
   };
 
-  const width = widths[device];
+  // The page is laid out at the device's real width and drawn smaller when the column is narrower.
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const ro = new ResizeObserver(
+      ([e]) => e && setBox({ w: e.contentRect.width, h: e.contentRect.height }),
+    );
+    if (boxRef.current) ro.observe(boxRef.current);
+    return () => ro.disconnect();
+  }, []);
+  const [real, setReal] = useState(false);
+  const phone = device === 'desktop' && window.innerWidth < 640;
+  const width = phone
+    ? box.w
+    : device === 'desktop'
+      ? Math.max(box.w, widths.desktop)
+      : widths[device];
+  const fit = Math.min(1, box.w / width) || 1;
+  const scale = real ? 1 : fit;
   return (
     <div className="relative flex h-full flex-col">
-      <div className="flex-1 overflow-auto p-4 lg:p-6">
-        <div
-          className={cn(
-            'mx-auto h-full min-h-[600px] overflow-hidden rounded-lg border bg-white shadow-sm',
-            device === 'desktop' ? 'w-full max-w-[1440px]' : 'w-fit',
-          )}
-        >
-          <iframe
-            key={reloadKey}
-            ref={iframeRef}
-            title="Live preview of the page"
-            src={PREVIEW_URL}
-            className="block h-full transition-[width] duration-200"
-            style={{ width: width ?? '100%' }}
-            sandbox="allow-scripts allow-same-origin"
-          />
+      <div
+        className={cn(
+          'min-h-0 flex-1 max-sm:p-2 sm:p-4 lg:px-6 lg:pt-6',
+          fit < 1 ? 'lg:pb-0' : 'lg:pb-6',
+        )}
+      >
+        <div ref={boxRef} className={cn('h-full', real && fit < 1 && 'overflow-x-auto')}>
+          <div
+            className="mx-auto h-full overflow-hidden rounded-lg border bg-white shadow-sm"
+            style={{ width: width * scale }}
+          >
+            <iframe
+              key={reloadKey}
+              ref={iframeRef}
+              title="Live preview of the page"
+              src={PREVIEW_URL}
+              className="block max-w-none origin-top-left"
+              style={{ width, height: box.h / scale, transform: `scale(${scale})` }}
+              sandbox="allow-scripts allow-same-origin"
+            />
+          </div>
         </div>
       </div>
+      {fit < 1 && (
+        <div className="flex h-11 shrink-0 items-center justify-between px-6 text-xs text-muted-foreground max-sm:px-2">
+          <span>
+            {width} px wide, shown at {Math.round(scale * 100)}%
+          </span>
+          <ToggleGroup
+            type="single"
+            size="sm"
+            value={real ? 'real' : 'fit'}
+            onValueChange={(v) => v && setReal(v === 'real')}
+            aria-label="Preview size"
+          >
+            <ToggleGroupItem value="fit">Fit</ToggleGroupItem>
+            <ToggleGroupItem value="real">100%</ToggleGroupItem>
+          </ToggleGroup>
+        </div>
+      )}
       {(!ready || error) && (
         <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
           <div
@@ -121,10 +162,7 @@ export function Preview() {
             ) : timedOut ? (
               <>
                 <AlertTriangle className="size-4 text-amber-500" />
-                <span>
-                  The preview failed to load. Is the renderer running at {PREVIEW_URL}? Your draft
-                  content is still safe.
-                </span>
+                <span>The preview did not load. Your changes are safe.</span>
                 <Button size="xs" variant="outline" onClick={retry}>
                   <RefreshCw /> Retry
                 </Button>

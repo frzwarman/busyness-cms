@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200" role="img" aria-label="A loaded barbell seen from the end">
+  <rect width="1600" height="1200" fill="#0f1222"/><rect y="1010" width="1600" height="190" fill="#1a1f38"/><ellipse cx="800" cy="1050" rx="560" ry="40" fill="#05060d"/>
+  <circle cx="880" cy="560" r="490" fill="#05060d"/><circle cx="800" cy="560" r="490" fill="#2447ff"/><circle cx="800" cy="560" r="440" fill="none" stroke="#1a35cc" stroke-width="16"/><circle cx="800" cy="560" r="300" fill="#1c3be0"/>
+  <circle cx="800" cy="560" r="255" fill="#f1f3f9"/><circle cx="800" cy="560" r="215" fill="none" stroke="#c4cbe0" stroke-width="10"/><circle cx="800" cy="560" r="150" fill="#00b3a4"/><circle cx="800" cy="560" r="84" fill="#0f1222"/><circle cx="800" cy="560" r="58" fill="#c4cbe0"/><circle cx="800" cy="560" r="26" fill="#7b84a3"/>
+  <path d="M470 250 a453 453 0 0 1 660 0" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="16" stroke-linecap="round"/>
+</svg>

@@ -1,3 +1,4 @@
+import { photos } from '../images.ts';
 import type { BusinessPack } from '../types.ts';
 
 export const realEstate: BusinessPack = {
@@ -17,6 +18,8 @@ export const realEstate: BusinessPack = {
     'testimonials',
     'cta',
   ],
+  hero: { variant: 'background', height: 'large' },
+  images: [photos.italy, photos.lake, photos.nightRiver, photos.forest, photos.traffic],
   suggestedPages: [
     {
       key: 'home',
@@ -69,6 +72,7 @@ export const realEstate: BusinessPack = {
         'Local agents who price honestly, photograph properly and negotiate hard. Most of our listings sell within six weeks.',
       primaryCta: 'Get a free valuation',
       secondaryCta: 'Browse listings',
+      secondaryPage: 'work',
     },
     about: {
       eyebrow: 'The agency',

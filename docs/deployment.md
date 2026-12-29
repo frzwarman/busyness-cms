@@ -86,6 +86,26 @@ needs only the static-assets binding; the Studio's `apps/studio/wrangler.jsonc` 
 SPA fallback. Sign in to the Studio, open a page and publish: the preview renders in the production renderer,
 uploads land in R2, and forms post to the edge worker.
 
+### The front door without accounts
+
+Two workers and no database: the Studio shows the front door and the demo, the renderer answers the preview. Leave the
+Supabase values empty; everything else is built as usual. Empty values given on the command line win over `.env` files:
+
+```bash
+export VITE_SUPABASE_URL= VITE_SUPABASE_PUBLISHABLE_KEY= SUPABASE_URL= SUPABASE_PUBLISHABLE_KEY=
+export VITE_PREVIEW_ORIGIN=https://siteos-renderer.<you>.workers.dev
+export PUBLIC_STUDIO_ORIGIN=https://siteos-studio.<you>.workers.dev
+pnpm --filter @siteos/renderer run deploy
+pnpm --filter @siteos/studio run deploy
+```
+
+`PUBLIC_STUDIO_ORIGIN` must name every address the Studio is opened at, separated by commas and without spaces; at any
+other address the preview stays empty.
+
+In Workers Builds, delete the four Supabase build variables instead. The renderer then answers 404 for every published
+site and logs why. To bring accounts back, set the values and deploy both again. Always deploy the two together: they
+speak the same preview protocol.
+
 ### Deploying from Git instead (Workers Builds)
 
 Cloudflare's Git integration must not run at the repository root: `wrangler deploy` there fails with "application

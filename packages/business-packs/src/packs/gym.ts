@@ -1,3 +1,4 @@
+import { drawings, photos } from '../images.ts';
 import type { BusinessPack } from '../types.ts';
 
 export const gym: BusinessPack = {
@@ -17,6 +18,8 @@ export const gym: BusinessPack = {
     'business-hours',
     'cta',
   ],
+  hero: { variant: 'split', height: 'large', theme: 'dark' },
+  images: [drawings.barbell, drawings.barbell, photos.mountains],
   suggestedPages: [
     {
       key: 'home',
@@ -69,6 +72,7 @@ export const gym: BusinessPack = {
         'Small-group coaching, a floor that never feels crowded, and a plan that changes as you do. Your first session is free.',
       primaryCta: 'Book a free session',
       secondaryCta: 'See memberships',
+      secondaryPage: 'pricing',
     },
     about: {
       eyebrow: 'The gym',

@@ -1,3 +1,4 @@
+import { drawings, pantry, photos } from '../images.ts';
 import type { BusinessPack } from '../types.ts';
 
 export const agency: BusinessPack = {
@@ -8,6 +9,8 @@ export const agency: BusinessPack = {
   suggestedPreset: 'minimal',
   structuredDataType: 'ProfessionalService',
   homeSections: ['hero', 'portfolio', 'services', 'process', 'testimonials', 'stats', 'cta'],
+  hero: { variant: 'editorial', height: 'large', theme: 'dark', media: false },
+  images: [drawings.schedule, pantry.latte, photos.gates, pantry.portafilters, drawings.clock],
   suggestedPages: [
     {
       key: 'home',
@@ -68,6 +71,7 @@ export const agency: BusinessPack = {
         'We build brands and websites for companies that want to be remembered for the right reasons. Small team, senior people, no hand-offs.',
       primaryCta: 'Start a project',
       secondaryCta: 'See our work',
+      secondaryPage: 'work',
     },
     about: {
       eyebrow: 'Studio',

@@ -36,8 +36,8 @@ const menuId = `${section.id}-menu`;
 </header>
 
 <style>
-  .navbar { border-bottom: 1px solid var(--section-border); }
-  .is-sticky { position: sticky; top: 0; z-index: 50; }
+  .navbar { position: relative; z-index: 50; border-bottom: 1px solid var(--section-border); }
+  .is-sticky { position: sticky; top: 0; }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4.25rem; }
   .brand { display: inline-flex; align-items: center; text-decoration: none; font-family: var(--font-heading); font-weight: var(--heading-weight); font-size: 1.25rem; letter-spacing: -0.01em; }
   .brand :global(img.logo) { height: 2.25rem; width: auto; object-fit: contain; }
@@ -53,7 +53,6 @@ const menuId = `${section.id}-menu`;
   .burger::after { position: absolute; top: 6px; }
   .drawer { position: absolute; left: 0; right: 0; top: 100%; display: grid; gap: 1.25rem; padding: 1.25rem; background: var(--section-bg); border-bottom: 1px solid var(--section-border); box-shadow: 0 12px 30px rgb(0 0 0 / .08); }
   .drawer .links { flex-direction: column; gap: .75rem; }
-  .navbar { position: relative; }
   @media (min-width: 900px) {
     .menu { display: none; }
     .desktop { display: flex; }

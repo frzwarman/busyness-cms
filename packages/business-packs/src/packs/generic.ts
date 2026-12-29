@@ -1,3 +1,4 @@
+import { photos } from '../images.ts';
 import type { BusinessPack } from '../types.ts';
 
 export const generic: BusinessPack = {
@@ -9,6 +10,8 @@ export const generic: BusinessPack = {
   suggestedPreset: 'minimal',
   structuredDataType: 'LocalBusiness',
   homeSections: ['hero', 'feature-grid', 'services', 'testimonials', 'faq', 'cta'],
+  hero: { variant: 'editorial', height: 'large', theme: 'surface', media: false },
+  images: [photos.mountains, photos.forest, photos.lake, photos.gates],
   suggestedPages: [
     {
       key: 'home',
@@ -53,6 +56,7 @@ export const generic: BusinessPack = {
         'Replace this with one sentence about who you help and how. Keep it plain: what you do, for whom, and what makes you the right choice.',
       primaryCta: 'Get in touch',
       secondaryCta: 'What we do',
+      secondaryPage: 'services',
     },
     about: {
       eyebrow: 'About us',

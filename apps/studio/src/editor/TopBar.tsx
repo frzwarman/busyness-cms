@@ -34,7 +34,8 @@ import { Separator } from '@/components/ui/separator';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { signOut } from '@/lib/auth';
-import { PREVIEW_ORIGIN } from '@/lib/preview-bridge';
+import { isDemo } from '@/lib/mode';
+import { publishedUrl } from '@/lib/preview-bridge';
 import { useStudioTheme } from '@/lib/studio-theme';
 import { cn } from '@/lib/utils';
 import { type Device, useEditor } from './EditorProvider';
@@ -206,7 +207,7 @@ export function TopBar({
         {live?.publishedVersionId ? (
           <Button variant="outline" size="sm" asChild className="hidden sm:inline-flex">
             <a
-              href={`${PREVIEW_ORIGIN}/s/${siteSlug}${state.document.slug}`}
+              href={publishedUrl(siteSlug, state.document.slug)}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -258,11 +259,22 @@ export function TopBar({
             <DropdownMenuItem className="sm:hidden" onSelect={() => setHistoryOpen(true)}>
               <History /> Version history
             </DropdownMenuItem>
+            {live?.publishedVersionId && (
+              <DropdownMenuItem className="sm:hidden" asChild>
+                <a
+                  href={publishedUrl(siteSlug, state.document.slug)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ExternalLink /> Open site
+                </a>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem asChild>
               <Link to="/new-site">Create another site</Link>
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => void signOut()}>
-              <LogOut /> Sign out
+              <LogOut /> {isDemo ? 'Leave the demo' : 'Sign out'}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

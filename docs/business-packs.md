@@ -13,6 +13,8 @@ Real estate, Photographer, Freelancer, Construction, Automotive, Wedding planner
 | `structuredDataType` | Prefills Site settings → Structured data |
 | `homeSections` | Section types the home recipe lays out, in order (pack-specific composition) |
 | `suggestedPages` | `{ key, title, slug, recipe, description, recommended }` — ticked by default when `recommended` |
+| `hero` | Layout, height and theme of the home page's first screen |
+| `images` | Sample pictures, the first one on the first screen; sources in `apps/renderer/public/demo/LICENSES.md` |
 | `forms` | Form templates created with the site (Contact is always created) |
 | `content` | Real copy in the trade's voice: hero, about, features, services, process, stats, testimonials, FAQ, CTA, team, hours, and menu / pricing / portfolio / careers where they fit |
 
@@ -26,7 +28,7 @@ Collect bookings, Promote an event, Show menu, Recruit, Contact, Gallery, Blank.
 fails the test suite, never a user.
 
 Recipes take a `BuildContext`: the pack, the owner's `SiteDetails` (name, tagline, phone, email, street, city), page
-ids for internal links (missing pages fall back to anchors/phone/email), form ids, and placeholder imagery. Forms are
+ids for internal links (missing pages fall back to anchors/phone/email), and form ids. Forms are
 built first so heroes and CTAs can anchor to the form on the same page.
 
 ## Guided creation (Studio `/new-site`)

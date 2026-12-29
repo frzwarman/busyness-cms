@@ -1,3 +1,4 @@
+import { drawings, photos } from '../images.ts';
 import type { BusinessPack } from '../types.ts';
 
 export const clinic: BusinessPack = {
@@ -17,6 +18,8 @@ export const clinic: BusinessPack = {
     'faq',
     'cta',
   ],
+  hero: { variant: 'split', height: 'standard' },
+  images: [drawings.clock, photos.forest, photos.ocean],
   suggestedPages: [
     {
       key: 'home',
@@ -61,6 +64,7 @@ export const clinic: BusinessPack = {
         'Same-week appointments, doctors who listen, and a front desk that calls you back. Walk-ins welcome every morning.',
       primaryCta: 'Book an appointment',
       secondaryCta: 'Our services',
+      secondaryPage: 'services',
     },
     about: {
       eyebrow: 'The clinic',

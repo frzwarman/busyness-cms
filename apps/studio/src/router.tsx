@@ -14,18 +14,24 @@ import {
   createRoute,
   createRouter,
   Link,
+  lazyRouteComponent,
   Outlet,
   redirect,
 } from '@tanstack/react-router';
-import { useMemo } from 'react';
+import { lazy, Suspense, useMemo } from 'react';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { type EditorPersistence, EditorProvider } from '@/editor/EditorProvider';
-import { EditorShell } from '@/editor/EditorShell';
+import type { EditorPersistence } from '@/editor/EditorProvider';
 import { EditorErrorBoundary } from '@/editor/ErrorBoundary';
 import { requireSession } from '@/lib/auth';
+import { isDemo } from '@/lib/mode';
 import { supabase } from '@/lib/supabase';
-import { LoginPage } from '@/pages/LoginPage';
-import { NewSitePage } from '@/pages/NewSitePage';
+
+const EditorProvider = lazy(() =>
+  import('@/editor/EditorProvider').then((m) => ({ default: m.EditorProvider })),
+);
+const EditorShell = lazy(() =>
+  import('@/editor/EditorShell').then((m) => ({ default: m.EditorShell })),
+);
 
 export const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 5_000, retry: 1 } },
@@ -52,10 +58,20 @@ const rootRoute = createRootRoute({
   ),
 });
 
-const loginRoute = createRoute({
+// Signed out, both / and /login show the front door (main.tsx draws it without this router when it can).
+const doorRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/login',
-  component: LoginPage,
+  beforeLoad: async () => {
+    if ((await supabase.auth.getSession()).data.session) throw redirect({ to: '/' });
+  },
+  component: lazyRouteComponent(() => import('@/pages/Door'), 'Door'),
+});
+
+const signInRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/sign-in',
+  component: lazyRouteComponent(() => import('@/pages/LoginPage'), 'LoginPage'),
 });
 
 const indexRoute = createRoute({
@@ -63,8 +79,13 @@ const indexRoute = createRoute({
   path: '/',
   beforeLoad: requireSession,
   loader: async () => {
-    const sites = await queryClient.ensureQueryData(sitesQuery);
-    const site = sites[0];
+    if (isDemo) {
+      const { openDemo } = await import('@/demo/seed');
+      const siteId = await openDemo(new URLSearchParams(location.search));
+      queryClient.clear();
+      throw redirect({ to: '/sites/$siteId', params: { siteId }, search: {}, replace: true });
+    }
+    const site = (await queryClient.ensureQueryData(sitesQuery))[0];
     if (!site) throw redirect({ to: '/new-site' });
     throw redirect({ to: '/sites/$siteId', params: { siteId: site.id } });
   },
@@ -75,7 +96,7 @@ const newSiteRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/new-site',
   beforeLoad: requireSession,
-  component: NewSitePage,
+  component: lazyRouteComponent(() => import('@/pages/NewSitePage'), 'NewSitePage'),
 });
 
 const siteRoute = createRoute({
@@ -103,12 +124,13 @@ const siteRoute = createRoute({
 
 function EditorRoute() {
   const { siteId, pageId } = editorRoute.useParams();
-  const { data: site } = useQuery({
+  const { data: site, error: siteError } = useQuery({
     queryKey: ['sites', siteId],
     queryFn: () => getSite(supabase, siteId),
   });
   const { data: pages } = useQuery(pagesQuery(siteId));
-  const { data: draft, error } = useQuery(draftQuery(pageId));
+  const { data: draft, error: draftError } = useQuery(draftQuery(pageId));
+  const error = siteError ?? draftError;
   const persistence = useMemo<EditorPersistence>(
     () => ({
       initialRevision: draft?.revision ?? 1,
@@ -128,10 +150,19 @@ function EditorRoute() {
     return (
       <p className="p-6 text-sm text-destructive">Could not load this page: {error.message}</p>
     );
+  if (site === null || draft === null)
+    return (
+      <main className="grid min-h-dvh place-content-center justify-items-center gap-2 p-6 text-center">
+        <h1 className="text-2xl font-semibold tracking-tight">
+          This page no longer exists{isDemo && ' in this browser'}.
+        </h1>
+        <a href={isDemo ? '/demo' : '/'} className="p-3 underline underline-offset-4">
+          Open your site
+        </a>
+      </main>
+    );
   if (!site || !pages || draft === undefined)
     return <p className="p-6 text-sm text-muted-foreground">Loading your draft…</p>;
-  if (draft === null)
-    return <p className="p-6 text-sm text-muted-foreground">This page no longer exists.</p>;
   if (!normalized) return null;
   const { document, issues } = normalized;
   if (issues.length) console.warn('Sections kept but not editable:', issues);
@@ -146,6 +177,7 @@ function EditorRoute() {
       siteName={site.name}
       siteId={siteId}
       siteSlug={site.slug}
+      businessType={site.businessType}
       persistence={persistence}
       canEdit={canEdit}
       canPublish={['owner', 'admin', 'publisher'].includes(site.role)}
@@ -166,13 +198,31 @@ const editorRoute = createRoute({
     ]),
   component: () => (
     <EditorErrorBoundary>
-      <EditorRoute />
+      <Suspense fallback={<p className="p-6 text-sm text-muted-foreground">Loading your draft…</p>}>
+        <EditorRoute />
+      </Suspense>
     </EditorErrorBoundary>
   ),
 });
 
+// Only under /demo: what was published, as visitors see it.
+const liveRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/live/$',
+  component: lazyRouteComponent(() => import('@/demo/LivePage'), 'LivePage'),
+});
+
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([loginRoute, indexRoute, newSiteRoute, siteRoute, editorRoute]),
+  basepath: isDemo ? '/demo' : '/',
+  routeTree: rootRoute.addChildren([
+    doorRoute,
+    signInRoute,
+    indexRoute,
+    newSiteRoute,
+    siteRoute,
+    editorRoute,
+    ...(isDemo ? [liveRoute] : []),
+  ]),
   defaultPendingComponent: () => <p className="p-6 text-sm text-muted-foreground">Loading…</p>,
 });
 

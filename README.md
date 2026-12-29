@@ -1,24 +1,40 @@
-# SiteOS — a Business Website Operating System
+# SiteOS
 
-A headless CMS and structured visual website builder for small and medium businesses. Owners and
-marketing staff compose professional pages from a library of **structured sections**, edit them in a
-**live preview** that renders production markup, and publish **immutable versions** to a fast,
-lightweight **Astro** site. Users edit business intent (variant, alignment, theme) — never CSS.
+**A website for a barbershop, before the next customer sits down.**
 
-```text
-BUSINESS CONTENT + DESIGN SYSTEM + SECTION LIBRARY + VISUAL COMPOSITION + ASSETS  ⇒  FAST BUSINESS WEBSITE
-```
+[![The front door: one sentence on the left, a finished barbershop website on the right](apps/studio/public/door/share.jpg)](https://siteos.farizwarman.id)
 
-> **Status:** All nine milestones are complete: architecture foundation, database + auth, publishing, a 24-type section library, the asset system, the content library with global sections, SEO + forms, business packs with guided site creation, and hardening (health checks, measured performance, purge hook, error recovery, accessibility sweep). See
-> [Roadmap](#roadmap) for what exists today versus what is designed but not yet built.
+### [Try it, no account](https://siteos.farizwarman.id)
+
+Pick a business and a style, press "Make it yours", change a sentence, publish it and open the page. Your site is
+saved only in your browser: the renderer draws each preview and stores nothing.
+
+- **16 businesses, 7 styles.** Every combination is a complete site with its own copy, pages and forms.
+- **24 section types, 67 layouts.** People choose what a section says and how it is laid out. Nobody writes CSS.
+- **What you edit is what gets published.** The editor's preview is rendered by the same Astro components as the
+  public site, and a published page ships no framework.
+
+SiteOS is a headless CMS and a visual website builder for small businesses. The Studio is React, the sites are Astro on
+Cloudflare Workers, the content lives in Postgres with row-level security, and every publish is an immutable version
+that can be restored.
+
+## The demo and the real thing
+
+The demo at `/demo` is the Studio itself. `apps/studio/src/demo/backend.ts` is handed to supabase-js as its `fetch`
+and answers the same calls from `localStorage`, so the editor, autosave, publishing, history, forms and redirects run
+their real code. It is chosen by address and loaded only there.
+
+A build without database values is the front door and the demo only: no sign-in, no request to a database. With
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` it also has accounts. The switch is `hasAccounts` in
+`apps/studio/src/lib/mode.ts`; see [docs/deployment.md](docs/deployment.md#the-front-door-without-accounts).
 
 ## What works today
 
 - Three-panel Studio (pages / sections / brand · live preview · inspector) with dark mode.
 - Section Registry driving the picker, inspector, navigator, validation, defaults, variants and migrations.
-- 23 section types with 61 layout variants, all on the registry: Navigation bar, Announcement bar, Hero, Rich text,
+- 24 section types with 67 layouts, all on the registry: Navigation bar, Announcement bar, Hero, Rich text,
   Image + Text, Quote, Statistics, Features (incl. bento), Services, Process, Logo cloud, Testimonials, Gallery, Video,
-  Call to action, FAQ, Opening hours, Locations, Menu, Pricing, Team, Portfolio, Footer.
+  Call to action, FAQ, Opening hours, Locations, Menu, Pricing, Team, Portfolio, Form, Footer.
 - Asset system: browser-side SHA-256 and Web Worker resizing (1920/960/320 WebP, never upscaled), signed-ticket uploads
   through a Cloudflare Worker into R2, magic-byte type checks, duplicate detection, asset browser with search/filters,
   alt text + decorative flag + focal point + tags, usage graph ("Used in 3 places"), delete protection, `srcset` output.
@@ -45,7 +61,7 @@ BUSINESS CONTENT + DESIGN SYSTEM + SECTION LIBRARY + VISUAL COMPOSITION + ASSETS
 - Desktop / tablet / mobile preview at real viewport widths.
 - Drag-and-drop reordering (dnd-kit) with keyboard and menu alternatives; duplicate, hide, delete.
 - Coalesced undo/redo (⌘Z / ⇧⌘Z), autosave with save-state indicator, ⌘S.
-- Design tokens with six theme presets, curated system font stacks, WCAG contrast warnings.
+- Design tokens with seven theme presets, WCAG contrast warnings.
 - Typed links (page id, URL, email, phone, anchor); image refs with alt text, decorative flag and focal point.
 - Demo site “Kopi Sudut” rendered at `/` and `/about` with semantic HTML, no client JavaScript.
 - Supabase Auth sign-in (password or magic link, no public sign-up UI), organizations → sites → pages with
@@ -237,7 +253,7 @@ See [docs/publishing.md](docs/publishing.md) and [docs/security.md](docs/securit
 - Per-page and per-site SEO, sitemap, robots, canonical and JSON-LD: see docs/seo-and-forms.md.
 - Renderer output is semantic HTML with one `h1` per page, skip link, focus styles, `alt` or
   `decorative` on every image, lazy loading below the fold and `fetchpriority=high` for the first section's media.
-- Public pages ship **zero client JavaScript** in Milestone 1; React islands are reserved for genuinely interactive sections.
+- Public pages ship **zero client JavaScript**.
 - The Studio warns on missing alt text and on theme colors that fail WCAG AA contrast. Automated checks do not guarantee compliance.
 
 ## Deployment & free-tier notes
@@ -265,7 +281,7 @@ the browser, and avoiding background jobs, polling and paid services. Limits and
 | 1 Architecture foundation | monorepo, registry, 3 sections, tokens, live preview, editor | **done** |
 | 2 Database + auth | Supabase Auth, orgs/sites/memberships, RLS, autosave with revisions | **done** |
 | 3 Publishing | immutable versions, publish, rollback, public content API, content SDK | **done** |
-| 4 Section library | 23 sections on the registry | **done** |
+| 4 Section library | 24 sections on the registry | **done** |
 | 5 Assets | ticketed R2 uploads, Web Worker resize, focal point, usage graph, dedupe | **done** |
 | 6 Content + globals | reusable collections, global sections, detach | **done** |
 | 7 SEO + forms | metadata, sitemap, JSON-LD, form builder, inbox, public design pass | **done** |
@@ -274,9 +290,9 @@ the browser, and avoiding background jobs, polling and paid services. Limits and
 
 ## Third-party assets
 
-Demo imagery under `apps/renderer/public/demo/` consists of original SVG illustrations created for
-this repository (no third-party licenses). The Studio self-hosts the Geist variable font
+Sample photographs and drawings are listed with their sources in
+[apps/renderer/public/demo/LICENSES.md](apps/renderer/public/demo/LICENSES.md). The Studio self-hosts the Geist variable font
 (`@fontsource-variable/geist`, SIL OFL 1.1). Public sites self-host Inter, Manrope, DM Sans, Space Grotesk, Fraunces,
 Playfair Display and Lora (all SIL OFL 1.1, via `@fontsource-variable/*`, copied to `apps/renderer/public/fonts` by
-`scripts/sync-fonts.mjs`; see `public/fonts/LICENSES.md`). No fonts or scripts are loaded from third parties.
-# busyness-cms
+`scripts/sync-fonts.mjs`; see `public/fonts/LICENSES.md`). No fonts or scripts are loaded from third parties; some sample
+photographs come from Unsplash's image host.

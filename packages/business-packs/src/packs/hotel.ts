@@ -1,3 +1,4 @@
+import { pantry, photos } from '../images.ts';
 import type { BusinessPack } from '../types.ts';
 
 export const hotel: BusinessPack = {
@@ -17,6 +18,8 @@ export const hotel: BusinessPack = {
     'locations',
     'cta',
   ],
+  hero: { variant: 'background', height: 'large' },
+  images: [photos.mountains, pantry.terrace, photos.forest, photos.lake, pantry.tea],
   suggestedPages: [
     {
       key: 'home',
@@ -64,11 +67,12 @@ export const hotel: BusinessPack = {
   content: {
     hero: {
       eyebrow: 'Twelve rooms · Hillside · Breakfast included',
-      heading: 'Wake up to mist on the tea gardens',
+      heading: 'Wake up above the valley, not above the traffic',
       description:
         'A quiet house above the valley with twelve rooms, a long breakfast table and a host who knows the best warung within walking distance.',
       primaryCta: 'Check availability',
       secondaryCta: 'See the rooms',
+      secondaryPage: 'services',
     },
     about: {
       eyebrow: 'The house',

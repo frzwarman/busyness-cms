@@ -1,3 +1,4 @@
+import { drawings, photos } from '../images.ts';
 import type { BusinessPack } from '../types.ts';
 
 export const saas: BusinessPack = {
@@ -17,6 +18,8 @@ export const saas: BusinessPack = {
     'faq',
     'cta',
   ],
+  hero: { variant: 'centered', height: 'standard' },
+  images: [drawings.schedule, drawings.reminder, photos.traffic],
   suggestedPages: [
     {
       key: 'home',
@@ -74,14 +77,15 @@ export const saas: BusinessPack = {
       eyebrow: 'Scheduling for service teams',
       heading: 'Stop losing jobs to missed calls',
       description:
-        'Rostr books, confirms and reminds your customers automatically, so your technicians spend the day fixing things instead of phoning about them.',
+        'It books, confirms and reminds your customers automatically, so your technicians spend the day fixing things instead of phoning about them.',
       primaryCta: 'Book a demo',
       secondaryCta: 'See pricing',
+      secondaryPage: 'pricing',
     },
     about: {
       eyebrow: 'Why we built it',
       heading: 'We ran a plumbing company. The phone never stopped.',
-      body: 'Rostr started as a spreadsheet in a van. Now 1,400 service businesses use it to book 60,000 jobs a month.\n\nEvery feature comes from a real dispatcher’s problem: double bookings, no-shows, the 6 pm “is he still coming?” call.',
+      body: 'It started as a spreadsheet in a van. Now 1,400 service businesses use it to book 60,000 jobs a month.\n\nEvery feature comes from a real dispatcher’s problem: double bookings, no-shows, the 6 pm “is he still coming?” call.',
     },
     features: [
       {
@@ -122,7 +126,7 @@ export const saas: BusinessPack = {
       { title: 'Set your roster', description: 'Who works when, where, and on what.' },
       {
         title: 'Share your booking link',
-        description: 'Customers book, Rostr confirms and reminds.',
+        description: 'Customers book, we confirm and remind.',
       },
     ],
     stats: [
@@ -172,7 +176,7 @@ export const saas: BusinessPack = {
     ],
     cta: {
       eyebrow: 'Fourteen-day free trial',
-      heading: 'See Rostr with your own roster',
+      heading: 'See it with your own roster',
       description: 'A 20-minute demo with a real dispatcher, not a sales deck.',
       label: 'Book a demo',
     },

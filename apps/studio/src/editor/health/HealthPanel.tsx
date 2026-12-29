@@ -43,6 +43,8 @@ export function HealthPanel({ onOpenTool }: { onOpenTool: (tool: 'settings' | 'b
       queryKey: ['draft', p.id],
       queryFn: () => getDraft(supabase, p.id),
       staleTime: 30_000,
+      // The open page is read from the editor. Fetching its draft again would reload the editor and lose undo.
+      enabled: p.id !== state.document.id,
     })),
   });
   const loading = drafts.some((d) => d.isLoading);

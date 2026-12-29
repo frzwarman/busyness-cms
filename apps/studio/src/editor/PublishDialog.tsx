@@ -2,7 +2,7 @@ import { publishPage } from '@siteos/db';
 import { describeChanges, summarizeChange } from '@siteos/editor-core';
 import { registry } from '@siteos/sections';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, CheckCircle2, Loader2, Rocket } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ExternalLink, Loader2, Rocket } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { publishedUrl } from '@/lib/preview-bridge';
 import { purgePublished } from '@/lib/purge';
 import { supabase } from '@/lib/supabase';
 import { useResolvedDocument } from './content/content-queries';
@@ -182,7 +183,20 @@ export function PublishDialog({
 
         <DialogFooter>
           {done ? (
-            <Button onClick={() => close(false)}>Done</Button>
+            <>
+              <Button variant="ghost" onClick={() => close(false)}>
+                Done
+              </Button>
+              <Button asChild>
+                <a
+                  href={publishedUrl(siteSlug, state.document.slug)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open the page <ExternalLink />
+                </a>
+              </Button>
+            </>
           ) : (
             <>
               <Button variant="ghost" onClick={() => close(false)}>

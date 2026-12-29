@@ -1,3 +1,4 @@
+import { photos } from '../images.ts';
 import type { BusinessPack } from '../types.ts';
 
 export const lawFirm: BusinessPack = {
@@ -8,6 +9,8 @@ export const lawFirm: BusinessPack = {
   suggestedPreset: 'corporate',
   structuredDataType: 'ProfessionalService',
   homeSections: ['hero', 'services', 'stats', 'image-text', 'team', 'testimonials', 'faq', 'cta'],
+  hero: { variant: 'editorial', height: 'large', theme: 'brand', media: false },
+  images: [photos.tower, photos.tower, photos.nightRiver],
   suggestedPages: [
     {
       key: 'home',
@@ -52,6 +55,7 @@ export const lawFirm: BusinessPack = {
         'We explain your options in plain language, tell you what it will cost before we start, and pick up the phone when you call.',
       primaryCta: 'Request a consultation',
       secondaryCta: 'Our practice areas',
+      secondaryPage: 'services',
     },
     about: {
       eyebrow: 'The firm',

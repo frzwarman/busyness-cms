@@ -27,7 +27,7 @@ const fid = (id: string) => `${section.id}-${id}`;
       ) : submitted ? (
         <p class="success" role="status">{form.settings.successMessage}</p>
       ) : (
-        <form method="post" action={action} class="form" data-siteos-form novalidate={false}>
+        <form method="post" action={action} class="form" data-siteos-form={form.id} data-success={form.settings.successMessage} novalidate={false}>
           <input type="hidden" name="_page" value={ctx.pageSlug ?? '/'} />
           <input type="hidden" name="_ts" value={Date.now()} />
           <!-- honeypot: real people never see or fill this -->

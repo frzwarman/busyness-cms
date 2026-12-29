@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200" role="img" aria-label="A wall clock at nine exactly">
+  <rect width="1600" height="1200" fill="#0f5c55"/><path d="M0 1200 L1600 300 V1200Z" fill="#0b4b45"/>
+  <circle cx="820" cy="630" r="470" fill="#06332f" opacity=".6"/><circle cx="800" cy="600" r="470" fill="#fdfcf8"/><circle cx="800" cy="600" r="445" fill="none" stroke="#111214" stroke-width="10"/>
+  <circle cx="800" cy="600" r="400" fill="none" stroke="#111214" stroke-width="34" stroke-dasharray="6 35.888"/><circle cx="800" cy="600" r="385" fill="none" stroke="#111214" stroke-width="66" stroke-dasharray="20 181.586" stroke-dashoffset="10"/>
+  <path d="M800 640 V270" stroke="#111214" stroke-width="22" stroke-linecap="round"/><path d="M840 600 H545" stroke="#111214" stroke-width="32" stroke-linecap="round"/><path d="M770 708 L890 270" stroke="#e0492f" stroke-width="9" stroke-linecap="round"/><circle cx="800" cy="600" r="26" fill="#e0492f"/>
+</svg>

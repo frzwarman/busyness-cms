@@ -71,7 +71,12 @@ export class SectionRegistry {
         ok: false,
         reason: 'invalid-props',
         section,
-        errors: parsed.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`),
+        errors: parsed.error.issues.map((i) => {
+          const field = i.path.join('.') || '(root)';
+          // The usual case, a text just cleared to be written anew, in words an owner understands.
+          const empty = i.code === 'too_small' && i.origin === 'string' && i.minimum === 1;
+          return empty ? `The ${field} is empty.` : `${field}: ${i.message}`;
+        }),
       };
     }
     return {

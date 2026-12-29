@@ -1,3 +1,4 @@
+import { pantry, photos } from '../images.ts';
 import type { BusinessPack } from '../types.ts';
 
 export const wedding: BusinessPack = {
@@ -17,6 +18,8 @@ export const wedding: BusinessPack = {
     'faq',
     'cta',
   ],
+  hero: { variant: 'centered', height: 'standard' },
+  images: [photos.tulips, photos.sunset, photos.lake, photos.indonesia, pantry.soup],
   suggestedPages: [
     {
       key: 'home',
@@ -69,6 +72,7 @@ export const wedding: BusinessPack = {
         'From a garden ceremony for forty to a two-day celebration for six hundred. We handle the vendors, the timeline and the weather plan so you can be a guest at your own wedding.',
       primaryCta: 'Check your date',
       secondaryCta: 'See real weddings',
+      secondaryPage: 'work',
     },
     about: {
       eyebrow: 'The studio',

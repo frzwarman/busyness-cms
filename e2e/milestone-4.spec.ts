@@ -12,7 +12,7 @@ test('rich text, list, nested list and icon controls work end to end', async ({ 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 200)));
-  await page.goto('/login');
+  await page.goto('/sign-in');
   await page.getByLabel('Email').fill(email ?? '');
   await page.getByLabel('Password').fill(password ?? '');
   await page.getByRole('button', { name: 'Sign in' }).click();

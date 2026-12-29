@@ -1,6 +1,5 @@
 import {
   buildSections,
-  imagesFor,
   packOrGeneric,
   type RecipeId,
   recipes,
@@ -97,7 +96,7 @@ export function NewPageDialog({
         details,
         pageIds,
         formIds,
-        images: imagesFor(pack),
+        images: pack.images,
       });
       // Reuse the site's global navbar/footer when they exist so the new page matches the others.
       const nav = globals?.find((g) => g.section.type === 'navbar');

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
+import { isDemo } from '@/lib/mode';
 
-const KEY = 'siteos:studio-theme';
+// index.html reads the same keys before the first paint.
+const KEY = isDemo ? 'siteos:demo:theme' : 'siteos:studio-theme';
 
 /** Studio dark mode. Independent from the public site theme by design. */
 export function useStudioTheme() {

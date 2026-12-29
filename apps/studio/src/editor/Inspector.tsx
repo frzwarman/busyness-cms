@@ -68,7 +68,9 @@ export function Inspector() {
     const el = path ? document.getElementById(fieldId(selected.id, path)) : null;
     const target = el ?? document.getElementById(`inspector-${selected.id}`);
     target?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    if (el && 'focus' in el) (el as HTMLElement).focus({ preventScroll: true });
+    // On a phone the keyboard would cover both the page and the field, so there a tap only shows the field.
+    if (el && 'focus' in el && !matchMedia('(pointer: coarse)').matches)
+      (el as HTMLElement).focus({ preventScroll: true });
   }, [focusRequest, selected?.id]);
 
   if (!selected) {
@@ -135,7 +137,7 @@ export function Inspector() {
           <Button
             variant="ghost"
             size="icon"
-            className="size-7"
+            className="size-11 lg:size-7"
             aria-label="Duplicate section"
             onClick={() => dispatch({ type: 'duplicateSection', sectionId: section.id })}
           >
@@ -144,7 +146,7 @@ export function Inspector() {
           <Button
             variant="ghost"
             size="icon"
-            className="size-7"
+            className="size-11 lg:size-7"
             aria-label={section.hidden ? 'Show section' : 'Hide section'}
             aria-pressed={section.hidden}
             onClick={() => dispatch({ type: 'toggleHidden', sectionId: section.id })}
@@ -154,7 +156,7 @@ export function Inspector() {
           <Button
             variant="ghost"
             size="icon"
-            className="size-7 text-destructive hover:text-destructive"
+            className="size-11 lg:size-7 text-destructive hover:text-destructive"
             aria-label="Delete section"
             onClick={() => dispatch({ type: 'removeSection', sectionId: section.id })}
           >

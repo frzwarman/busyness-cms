@@ -154,8 +154,8 @@ export function EditorProvider({
   }, [queryClient, persistence, siteId, canEdit]);
 
   useEffect(() => {
-    if (state.dirty && saveStatus !== 'saving' && saveStatus !== 'conflict')
-      setSaveStatus('unsaved');
+    // A failed save stays visible until the next attempt.
+    if (state.dirty && saveStatus === 'saved') setSaveStatus('unsaved');
   }, [state.dirty, saveStatus]);
 
   useDebouncedEffect(

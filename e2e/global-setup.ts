@@ -10,13 +10,13 @@ export default async function globalSetup() {
   const browser = await chromium.launch();
   const page = await browser.newPage();
   for (let attempt = 0; attempt < 2; attempt++) {
-    await page.goto('http://localhost:5180/login');
+    await page.goto('http://localhost:5180/sign-in');
     // A signed-in session (second pass) is redirected straight to the editor.
     await Promise.race([
       page.getByLabel('Email').waitFor({ timeout: 60_000 }),
       page.waitForURL(/\/sites\//, { timeout: 60_000 }),
     ]);
-    if (page.url().endsWith('/login')) {
+    if (page.url().endsWith('/sign-in')) {
       if (!email || !password) break; // login page warmed; editor flows are skipped without credentials
       await page.getByLabel('Email').fill(email);
       await page.getByLabel('Password').fill(password);

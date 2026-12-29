@@ -1,4 +1,5 @@
 import { EDGE_ORIGIN } from '@/lib/assets/upload';
+import { isDemo } from '@/lib/mode';
 import { PREVIEW_ORIGIN } from '@/lib/preview-bridge';
 import { supabase } from '@/lib/supabase';
 
@@ -8,6 +9,7 @@ export async function purgePublished(
   siteSlug: string,
   slug: string,
 ): Promise<{ purged: boolean; reason?: string }> {
+  if (isDemo) return { purged: false, reason: 'demo' };
   const { data } = await supabase.auth.getSession();
   if (!data.session) return { purged: false, reason: 'not-signed-in' };
   const base = `${PREVIEW_ORIGIN}/s/${siteSlug}`;

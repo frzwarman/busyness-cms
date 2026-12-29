@@ -36,6 +36,8 @@ export type PackContent = {
     description: string;
     primaryCta: string;
     secondaryCta: string;
+    /** Key of the page the second button opens; without that page the button is left out. */
+    secondaryPage: string;
   };
   about: { eyebrow: string; heading: string; body: string };
   features: Array<{ icon: IconName; title: string; description: string }>;
@@ -89,6 +91,15 @@ export type BusinessPack = {
   structuredDataType: StructuredData['type'];
   /** Section types the home page recipe lays out, in order (pack-specific composition). */
   homeSections: string[];
+  /** The first screen of the home page. `media: false` lets the headline stand on its own. */
+  hero: {
+    variant: 'split' | 'centered' | 'background' | 'editorial';
+    height: 'standard' | 'large';
+    theme?: 'light' | 'surface' | 'dark' | 'brand';
+    media?: false;
+  };
+  /** Sample pictures, first screen first. Owners replace these from the asset library. */
+  images: ImageRef[];
   suggestedPages: SuggestedPage[];
   /** Which forms the site should start with; 'contact' is always created. */
   forms: FormTemplateId[];
@@ -99,6 +110,8 @@ export type BusinessPack = {
 export type BuildContext = {
   pack: BusinessPack;
   details: SiteDetails;
+  /** The page being built, so it never links to itself. */
+  pageId?: string;
   /** page key → page id for internal links. Missing keys fall back to anchors. */
   pageIds: Record<string, string>;
   /** form template id → form id. */

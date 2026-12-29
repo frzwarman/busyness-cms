@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200" role="img" aria-label="Close-up of a turning barber pole">
+  <defs>
+    <pattern id="s" width="560" height="560" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+      <rect width="560" height="560" fill="#efe7d6"/><rect width="560" height="150" fill="#8f1d22"/><rect y="280" width="560" height="150" fill="#16233f"/>
+    </pattern>
+    <linearGradient id="g"><stop offset="0" stop-color="#000" stop-opacity=".92"/><stop offset=".16" stop-color="#000" stop-opacity=".5"/><stop offset=".3" stop-color="#fff" stop-opacity=".34"/><stop offset=".36" stop-color="#fff" stop-opacity=".06"/><stop offset=".6" stop-color="#000" stop-opacity=".08"/><stop offset=".86" stop-color="#000" stop-opacity=".62"/><stop offset="1" stop-color="#000" stop-opacity=".95"/></linearGradient>
+    <linearGradient id="m"><stop offset="0" stop-color="#1b1712"/><stop offset=".18" stop-color="#7d6a42"/><stop offset=".31" stop-color="#fbf0cf"/><stop offset=".42" stop-color="#cbb682"/><stop offset=".78" stop-color="#5b4c2e"/><stop offset="1" stop-color="#14110c"/></linearGradient>
+  </defs>
+  <rect width="1600" height="1200" fill="#12100e"/>
+  <rect x="330" y="170" width="940" height="860" fill="url(#s)"/><rect x="330" y="170" width="940" height="860" fill="url(#g)"/>
+  <rect x="270" y="60" width="1060" height="130" rx="14" fill="url(#m)"/><rect x="300" y="190" width="1000" height="26" fill="#000" opacity=".45"/><rect x="320" y="-40" width="960" height="100" fill="url(#m)"/>
+  <rect x="270" y="1010" width="1060" height="130" rx="14" fill="url(#m)"/><rect x="320" y="1140" width="960" height="100" fill="url(#m)"/>
+</svg>

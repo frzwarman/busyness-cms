@@ -23,6 +23,12 @@ export const studioToPreviewMessageSchema = z.discriminatedUnion('type', [
     type: z.literal('siteos:render'),
     payload: previewRenderPayloadSchema,
   }),
+  /** Render this page ahead of time: a later `siteos:render` with the same payload is answered at once. */
+  z.object({
+    v: z.literal(PREVIEW_PROTOCOL_VERSION),
+    type: z.literal('siteos:prepare'),
+    payload: previewRenderPayloadSchema,
+  }),
   z.object({
     v: z.literal(PREVIEW_PROTOCOL_VERSION),
     type: z.literal('siteos:select'),
@@ -59,6 +65,19 @@ export const previewToStudioMessageSchema = z.discriminatedUnion('type', [
     type: z.literal('siteos:selected'),
     sectionId: z.string(),
     fieldPath: z.string().nullable(),
+  }),
+  /** `?view=site` only: a visitor followed a link to another page of the site. */
+  z.object({
+    v: z.literal(PREVIEW_PROTOCOL_VERSION),
+    type: z.literal('siteos:navigate'),
+    slug: z.string(),
+  }),
+  /** `?view=site` only: a visitor sent a form. */
+  z.object({
+    v: z.literal(PREVIEW_PROTOCOL_VERSION),
+    type: z.literal('siteos:submitted'),
+    formId: z.string(),
+    data: z.record(z.string(), z.union([z.string(), z.boolean()])),
   }),
 ]);
 export type PreviewToStudioMessage = z.infer<typeof previewToStudioMessageSchema>;

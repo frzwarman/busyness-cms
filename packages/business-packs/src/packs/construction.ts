@@ -1,3 +1,4 @@
+import { drawings, pantry, photos } from '../images.ts';
 import type { BusinessPack } from '../types.ts';
 
 export const construction: BusinessPack = {
@@ -8,6 +9,14 @@ export const construction: BusinessPack = {
   suggestedPreset: 'corporate',
   structuredDataType: 'LocalBusiness',
   homeSections: ['hero', 'services', 'portfolio', 'process', 'stats', 'testimonials', 'faq', 'cta'],
+  hero: { variant: 'split', height: 'large', theme: 'brand' },
+  images: [
+    drawings.blueprintFront,
+    drawings.blueprintPlan,
+    drawings.blueprintFront,
+    photos.italy,
+    pantry.portafilters,
+  ],
   suggestedPages: [
     {
       key: 'home',
@@ -60,6 +69,7 @@ export const construction: BusinessPack = {
         'A licensed crew that turns up when promised, keeps the site clean and hands you a written schedule before we start. Fixed quotes, no surprises.',
       primaryCta: 'Get a quote',
       secondaryCta: 'See our projects',
+      secondaryPage: 'work',
     },
     about: {
       eyebrow: 'The company',

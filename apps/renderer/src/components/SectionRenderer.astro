@@ -17,13 +17,13 @@ const problem = !result.ok ? result.errors.join(' ') : Component ? null : `No re
 ) : ctx.mode === 'preview' ? (
   <section class="section spacing-compact preview-problem" data-section-id={section.id} data-section-type={section.type} role="alert">
     <div class="container">
-      <p><strong>This section can't be shown.</strong> {problem}</p>
-      <p class="muted">It is kept in your draft so nothing is lost; fix or remove it before publishing.</p>
+      <p><strong>This section is waiting for you.</strong> {problem}</p>
+      <p class="muted">Nothing is lost. Fix it or remove the section before you publish.</p>
     </div>
   </section>
 ) : null}
 
 <style>
-  .preview-problem { background: repeating-linear-gradient(45deg, #fff7ed, #fff7ed 10px, #ffedd5 10px, #ffedd5 20px); color: #7c2d12; }
+  .preview-problem { background: #1c1c1c; color: #fff; --section-muted: rgb(255 255 255 / .75); box-shadow: inset 4px 0 #f59e0b; }
   .preview-problem p { margin: 0; }
 </style>

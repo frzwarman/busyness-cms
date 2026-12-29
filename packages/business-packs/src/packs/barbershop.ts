@@ -1,3 +1,4 @@
+import { drawings, pantry, photos } from '../images.ts';
 import type { BusinessPack } from '../types.ts';
 
 export const barbershop: BusinessPack = {
@@ -10,13 +11,15 @@ export const barbershop: BusinessPack = {
   homeSections: [
     'hero',
     'services',
-    'gallery',
+    'image-text',
     'team',
     'testimonials',
     'business-hours',
     'locations',
     'cta',
   ],
+  hero: { variant: 'split', height: 'large' },
+  images: [drawings.barberPole, drawings.barberTools, photos.traffic, pantry.icedCoffee],
   suggestedPages: [
     {
       key: 'home',
@@ -61,6 +64,7 @@ export const barbershop: BusinessPack = {
         'Classic barbering with sharp modern fades. Open late on weekdays so you can come after work.',
       primaryCta: 'Book a chair',
       secondaryCta: 'Services & prices',
+      secondaryPage: 'services',
     },
     about: {
       eyebrow: 'The shop',

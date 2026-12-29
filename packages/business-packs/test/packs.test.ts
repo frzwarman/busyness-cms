@@ -6,7 +6,6 @@ import {
   buildSections,
   buildSitePage,
   businessPacks,
-  imagesFor,
   planSite,
   recipes,
   type SiteDetails,
@@ -116,7 +115,7 @@ describe('business packs', () => {
             details: d,
             pageIds: {},
             formIds: {},
-            images: imagesFor(pack),
+            images: pack.images,
           });
           for (const s of sections) {
             const r = registry.validate(s);

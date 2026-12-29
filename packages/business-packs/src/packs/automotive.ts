@@ -1,3 +1,4 @@
+import { photos } from '../images.ts';
 import type { BusinessPack } from '../types.ts';
 
 export const automotive: BusinessPack = {
@@ -17,6 +18,8 @@ export const automotive: BusinessPack = {
     'locations',
     'cta',
   ],
+  hero: { variant: 'editorial', height: 'large', theme: 'dark', media: false },
+  images: [photos.traffic, photos.nightRiver, photos.lake],
   suggestedPages: [
     {
       key: 'home',
@@ -61,6 +64,7 @@ export const automotive: BusinessPack = {
         'Diagnosis first, a phone call with the price second, and no work you did not approve. Courtesy drop-off within five kilometres.',
       primaryCta: 'Book a service',
       secondaryCta: 'See services',
+      secondaryPage: 'services',
     },
     about: {
       eyebrow: 'The workshop',

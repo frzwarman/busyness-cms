@@ -203,8 +203,7 @@ export function SectionPicker() {
                   </ul>
                 ) : results.length === 0 ? (
                   <p className="p-6 text-center text-sm text-muted-foreground">
-                    No sections match “{query}”. More section types arrive with the section library
-                    milestone.
+                    No sections match “{query}”.
                   </p>
                 ) : (
                   <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
@@ -223,15 +222,13 @@ export function SectionPicker() {
                             wire={def.variants[0]?.thumbnail ?? ['H']}
                             className="group-hover:border-foreground/30"
                           />
-                          <div className="mt-2 flex items-start justify-between gap-2 px-1">
-                            <div className="min-w-0">
-                              <div className="text-sm font-medium">{def.title}</div>
-                              <div className="line-clamp-2 text-xs text-muted-foreground">
-                                {def.description}
-                              </div>
+                          <div className="mt-2 px-1">
+                            <div className="text-sm font-medium">{def.title}</div>
+                            <div className="line-clamp-2 text-xs text-muted-foreground">
+                              {def.description}
                             </div>
                             {def.variants.length > 1 && (
-                              <Badge variant="secondary" className="shrink-0">
+                              <Badge variant="secondary" className="mt-1.5">
                                 {def.variants.length} layouts
                               </Badge>
                             )}

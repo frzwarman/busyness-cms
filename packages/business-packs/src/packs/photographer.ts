@@ -1,3 +1,4 @@
+import { photos } from '../images.ts';
 import type { BusinessPack } from '../types.ts';
 
 export const photographer: BusinessPack = {
@@ -8,6 +9,8 @@ export const photographer: BusinessPack = {
   suggestedPreset: 'minimal',
   structuredDataType: 'ProfessionalService',
   homeSections: ['hero', 'portfolio', 'services', 'image-text', 'testimonials', 'cta'],
+  hero: { variant: 'background', height: 'large' },
+  images: [photos.sunset, photos.painter, photos.gates, photos.indonesia, photos.tulips],
   suggestedPages: [
     {
       key: 'home',
@@ -54,12 +57,13 @@ export const photographer: BusinessPack = {
   vocabulary: { offerings: 'Packages', primaryAction: 'Check your date' },
   content: {
     hero: {
-      eyebrow: 'Weddings · Portraits · Brands',
+      eyebrow: 'Weddings · Portraits · Journeys',
       heading: 'Photographs that still feel like the day',
       description:
         'Unposed, unhurried and edited by hand. I shoot a limited number of weddings a year so every one gets my full attention.',
       primaryCta: 'Check your date',
       secondaryCta: 'See the portfolio',
+      secondaryPage: 'work',
     },
     about: {
       eyebrow: 'About',
@@ -153,10 +157,10 @@ export const photographer: BusinessPack = {
     team: [],
     hours: [],
     portfolio: [
-      { title: 'Anisa & Dimas, Ubud', category: 'Wedding' },
-      { title: 'The Hartono family', category: 'Portrait' },
-      { title: 'Loka Ceramics', category: 'Brand' },
-      { title: 'Karin & Jo, Bandung', category: 'Wedding' },
+      { title: 'The painter at work', category: 'Portrait' },
+      { title: 'A thousand gates, Kyoto', category: 'Journey' },
+      { title: 'Nusa Penida from the cliff', category: 'Journey' },
+      { title: 'Market morning, Amsterdam', category: 'Brand' },
     ],
     pricing: [
       {

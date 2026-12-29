@@ -1,6 +1,6 @@
 import type { Button, ImageRef, Link, PageDocument, SectionInstance } from '@siteos/schemas';
 import { registry, richTextFromPlain } from '@siteos/sections';
-import type { BuildContext, FormTemplateId, RecipeId } from './types.ts';
+import type { BuildContext, BusinessPack, FormTemplateId, RecipeId } from './types.ts';
 
 /**
  * Deterministic page recipes. Every section is produced by `registry.create`, so the result is validated
@@ -35,14 +35,13 @@ type HeroOpts = {
   description?: string;
   eyebrow?: string;
   withMedia?: boolean;
-  secondaryKey?: string;
+  theme?: BusinessPack['hero']['theme'];
 };
 export const b = {
   hero(ctx: Ctx, o: HeroOpts = {}): SectionInstance {
     const h = c(ctx).hero;
-    const secondary = o.secondaryKey
-      ? pageLink(ctx, o.secondaryKey)
-      : (pageLink(ctx, 'about') ?? pageLink(ctx, 'services') ?? pageLink(ctx, 'menu'));
+    const secondary =
+      ctx.pageIds[h.secondaryPage] === ctx.pageId ? null : pageLink(ctx, h.secondaryPage);
     return registry.create('hero', {
       variant: o.variant ?? 'split',
       height: o.height ?? 'standard',
@@ -54,7 +53,7 @@ export const b = {
       primaryCta: button(h.primaryCta, contactLink(ctx)),
       secondaryCta:
         secondary && h.secondaryCta ? button(h.secondaryCta, secondary, 'outline') : null,
-      theme: 'light',
+      theme: o.theme ?? 'light',
     });
   },
   about(ctx: Ctx, imageIndex = 1): SectionInstance {
@@ -376,7 +375,10 @@ export type Recipe = {
 };
 
 const homeBuilders: Record<string, (ctx: Ctx) => SectionInstance | null> = {
-  hero: (ctx) => b.hero(ctx, { variant: 'split', height: 'standard' }),
+  hero: (ctx) => {
+    const { media, ...look } = ctx.pack.hero;
+    return b.hero(ctx, { ...look, withMedia: media !== false });
+  },
   'feature-grid': (ctx) => b.features(ctx),
   services: (ctx) => b.services(ctx),
   process: (ctx) => b.process(ctx),
@@ -644,6 +646,6 @@ export function buildPageDocument(
     slug: page.slug,
     title: page.title,
     seo: { noindex: false, ...(page.description ? { description: page.description } : {}) },
-    sections: buildSections(recipe, base),
+    sections: buildSections(recipe, { ...base, pageId: page.id }),
   };
 }

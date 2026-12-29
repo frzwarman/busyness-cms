@@ -1,3 +1,4 @@
+import { pantry } from '../images.ts';
 import type { BusinessPack } from '../types.ts';
 
 export const restaurant: BusinessPack = {
@@ -16,6 +17,8 @@ export const restaurant: BusinessPack = {
     'locations',
     'cta',
   ],
+  hero: { variant: 'background', height: 'large' },
+  images: [pantry.grill, pantry.pan, pantry.shallots, pantry.noodles, pantry.chicken],
   suggestedPages: [
     {
       key: 'home',
@@ -68,6 +71,7 @@ export const restaurant: BusinessPack = {
         'A neighbourhood kitchen where the stock simmers all day, the bread is baked at four, and nobody is rushed out for the next table.',
       primaryCta: 'Reserve a table',
       secondaryCta: 'See the menu',
+      secondaryPage: 'menu',
     },
     about: {
       eyebrow: 'Our kitchen',

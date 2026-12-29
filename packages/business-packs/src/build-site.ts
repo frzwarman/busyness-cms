@@ -10,7 +10,6 @@ import {
   type ThemeTokens,
 } from '@siteos/schemas';
 import { registry } from '@siteos/sections';
-import { cafeImages, placeholderImages } from './placeholders.ts';
 import { buildPageDocument } from './recipes.ts';
 import type {
   BuildContext,
@@ -76,10 +75,6 @@ export function planSite(
     opts.pageKeys ? opts.pageKeys.includes(p.key) : p.recommended,
   );
   return { theme, settings, forms, pages };
-}
-
-export function imagesFor(pack: BusinessPack) {
-  return pack.id === 'cafe' || pack.id === 'restaurant' ? cafeImages : placeholderImages;
 }
 
 /** Navbar and footer content for the site's globals, linking to the pages that were actually created. */
@@ -207,7 +202,7 @@ export function buildSitePage(
     details,
     pageIds: refs.pageIds,
     formIds: refs.formIds,
-    images: imagesFor(pack),
+    images: pack.images,
   };
   const doc = buildPageDocument(page.recipe, ctx, {
     id: page.id,

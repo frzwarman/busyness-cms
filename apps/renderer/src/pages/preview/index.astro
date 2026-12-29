@@ -14,16 +14,29 @@ const studioOrigin = import.meta.env.PUBLIC_STUDIO_ORIGIN ?? 'http://localhost:5
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Draft preview</title>
-    <style>
+    <style is:global>
       body { margin: 0; }
       #siteos-root:empty + #siteos-waiting { display: grid; }
       #siteos-waiting { display: none; min-height: 60vh; place-items: center; font: 14px system-ui, sans-serif; color: #6b7280; }
-      #siteos-badge { position: fixed; top: 8px; right: 8px; z-index: 2147483000; font: 600 11px/1 system-ui, sans-serif; letter-spacing: .06em; padding: 6px 8px; background: #111; color: #fff; border-radius: 4px; opacity: .85; pointer-events: none; }
+      #siteos-badge { position: fixed; bottom: 12px; left: 12px; z-index: 2147483000; font: 600 11px/1 system-ui, sans-serif; letter-spacing: .06em; padding: 6px 8px; background: #111; color: #fff; border-radius: 4px; opacity: .85; pointer-events: none; }
       [data-section-id] { cursor: pointer; }
       [data-section-id]:hover { outline: 1px dashed rgb(37 99 235 / .7); outline-offset: -1px; }
       [data-section-id].is-selected { outline: 2px solid #2563eb; outline-offset: -2px; }
       [data-field]:hover { outline: 1px solid rgb(37 99 235 / .9); outline-offset: 2px; border-radius: 2px; }
       #siteos-root a { pointer-events: auto; }
+      /* Another site slides over the last one; a new style is painted across the same site. */
+      ::view-transition-group(root) { animation-duration: .85s; }
+      ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; animation: siteos-paint .7s cubic-bezier(.76, 0, .24, 1) both; }
+      ::view-transition-old(root) { animation-name: siteos-stay; }
+      .slide::view-transition-old(root) { animation: siteos-leave .85s cubic-bezier(.76, 0, .24, 1) both; }
+      .slide::view-transition-new(root) { animation: siteos-slide .85s cubic-bezier(.76, 0, .24, 1) both; }
+      @keyframes siteos-stay { to { opacity: 1; } }
+      @keyframes siteos-paint { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+      @keyframes siteos-leave { to { transform: translateX(-24%); opacity: .4; } }
+      @keyframes siteos-slide { from { transform: translateX(100%); } }
+      .site-view #siteos-badge { display: none; }
+      @media (max-width: 639px) { #siteos-badge { display: none; } }
+      .site-view [data-section-id], .site-view [data-field] { outline: none !important; cursor: auto; }
     </style>
   </head>
   <body data-studio-origin={studioOrigin}>
@@ -39,10 +52,27 @@ const studioOrigin = import.meta.env.PUBLIC_STUDIO_ORIGIN ?? 'http://localhost:5
         studioToPreviewMessageSchema,
       } from '@siteos/schemas';
 
-      const studioOrigin = document.body.dataset.studioOrigin as string;
+      // The Studio may live at several addresses (comma-separated): answer the one that opened this frame.
+      const studioOrigins = (document.body.dataset.studioOrigin as string).split(',');
+      const studioOrigin = studioOrigins.find((o) => document.referrer.startsWith(`${o}/`)) ?? (studioOrigins[0] as string);
       const root = document.getElementById('siteos-root') as HTMLDivElement;
+      // ?view=site: the page as visitors see it, without the editor's badge and outlines.
+      if (new URLSearchParams(location.search).get('view') === 'site') document.documentElement.classList.add('site-view');
       let selectedId: string | null = null;
       let renderSeq = 0;
+      let lastSite = '';
+      let lastPage = '';
+      let lastTheme = '';
+      const siteView = document.documentElement.classList.contains('site-view');
+      const prepared = new Map<string, Promise<Document>>();
+
+      // The Studio's phone sheet takes half the height: keep the selected section in what is left.
+      function centreSelected() {
+        if (innerWidth >= 640) return;
+        const el = root.querySelector('.is-selected :is(h1, h2, h3)') ?? root.querySelector('.is-selected');
+        el?.scrollIntoView({ block: 'center' });
+      }
+      addEventListener('resize', centreSelected);
 
       function send(msg: PreviewToStudioMessage) {
         window.parent.postMessage(msg, studioOrigin);
@@ -65,7 +95,7 @@ const studioOrigin = import.meta.env.PUBLIC_STUDIO_ORIGIN ?? 'http://localhost:5
         const waits: Promise<void>[] = [];
         for (const n of incoming.head.querySelectorAll('link[rel="stylesheet"], style')) {
           const key = n instanceof HTMLLinkElement ? `link:${n.href}` : `style:${n.textContent}`;
-          if (have.has(key)) continue;
+          if (have.has(key) || key.startsWith('style::root{')) continue; // the theme changes with the markup, in swapThemeStyle
           have.add(key);
           const clone = document.importNode(n, true);
           if (clone instanceof HTMLLinkElement) {
@@ -90,29 +120,82 @@ const studioOrigin = import.meta.env.PUBLIC_STUDIO_ORIGIN ?? 'http://localhost:5
         }
       }
 
+      async function fetchPage(body: string): Promise<Document> {
+        const res = await fetch('/preview/render', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+        if (!res.ok) {
+          const detail = await res.json().catch(() => ({}));
+          throw new Error(detail.errors?.join('; ') ?? `Render failed (${res.status})`);
+        }
+        return new DOMParser().parseFromString(await res.text(), 'text/html');
+      }
+
+      /** The page's first picture and its fonts, so that what slides in is finished. Never waits longer than 1.2 s. */
+      function warm(page: Document, theme: string) {
+        const img = page.querySelector<HTMLImageElement>('img[loading=eager]:not(.logo)');
+        const waits: Promise<unknown>[] = [];
+        if (img) {
+          const copy = new Image();
+          copy.sizes = img.sizes;
+          copy.srcset = img.srcset;
+          copy.src = img.getAttribute('src') ?? '';
+          waits.push(copy.decode());
+        }
+        for (const m of theme.matchAll(/--font-(?:heading|body):\s*([^;}]+)/g)) waits.push(document.fonts.load(`500 1em ${m[1]}`));
+        return Promise.race([Promise.allSettled(waits), new Promise((r) => setTimeout(r, 1200))]);
+      }
+      const themeOf = (page: Document) => [...page.head.querySelectorAll('style')].find((s) => s.textContent?.startsWith(':root{'))?.textContent ?? '';
+
+      function prepare(payload: PreviewRenderPayload) {
+        const body = JSON.stringify(payload);
+        if (prepared.has(body)) return;
+        const page = fetchPage(body);
+        prepared.set(body, page);
+        page.then(async (p) => { await syncHead(p); await warm(p, themeOf(p)); }).catch(() => prepared.delete(body));
+      }
+
       async function render(payload: PreviewRenderPayload) {
         const seq = ++renderSeq;
         selectedId = payload.selectedSectionId;
         try {
-          const res = await fetch('/preview/render', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          });
+          const body = JSON.stringify(payload);
+          // Only the site view keeps pages: in the editor every render is a new draft.
+          if (siteView) prepare(payload);
+          const incoming = await (prepared.get(body) ?? fetchPage(body));
           if (seq !== renderSeq) return; // a newer render superseded this one
-          if (!res.ok) {
-            const detail = await res.json().catch(() => ({}));
-            throw new Error(detail.errors?.join('; ') ?? `Render failed (${res.status})`);
-          }
-          const html = await res.text();
-          if (seq !== renderSeq) return;
-          const incoming = new DOMParser().parseFromString(html, 'text/html');
+          const theme = themeOf(incoming);
           await syncHead(incoming);
-          swapThemeStyle(incoming);
-          const main = incoming.getElementById('main');
-          root.replaceChildren(...(main ? [document.importNode(main, true)] : []));
-          applySelection();
-          const weight = await measureWeight(html.length);
+          const swap = () => {
+            swapThemeStyle(incoming);
+            const main = incoming.getElementById('main');
+            root.replaceChildren(...(main ? [document.importNode(main, true)] : []));
+            applySelection();
+          };
+          // The shared navigation tells one site from another.
+          const site = payload.page.sections.find((x) => x.globalId)?.globalId ?? '';
+          const anotherSite = siteView && site !== lastSite;
+          const anotherPage = siteView && payload.page.id !== lastPage;
+          const still = !lastTheme || matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const move = still ? '' : anotherSite ? 'slide' : theme !== lastTheme ? 'paint' : '';
+          lastSite = site;
+          lastPage = payload.page.id;
+          lastTheme = theme;
+          if (siteView) {
+            await warm(incoming, theme);
+            if (seq !== renderSeq) return;
+          }
+          const show = () => {
+            swap();
+            if (anotherPage) window.scrollTo({ top: 0, behavior: 'instant' });
+          };
+          document.documentElement.classList.toggle('slide', move === 'slide');
+          if (move && document.startViewTransition) await document.startViewTransition(show).updateCallbackDone;
+          else {
+            // A cleared text folds its section to one line, and a new text unfolds it: follow both.
+            const folded = !!root.querySelector('.is-selected.preview-problem');
+            show();
+            if (folded !== !!root.querySelector('.is-selected.preview-problem')) centreSelected();
+          }
+          const weight = await measureWeight(new Blob([incoming.documentElement.outerHTML]).size);
           send({ v: PREVIEW_PROTOCOL_VERSION, type: 'siteos:rendered', ok: true, height: document.documentElement.scrollHeight, weight });
         } catch (err) {
           if (seq !== renderSeq) return;
@@ -148,6 +231,7 @@ const studioOrigin = import.meta.env.PUBLIC_STUDIO_ORIGIN ?? 'http://localhost:5
         const parsed = studioToPreviewMessageSchema.safeParse(event.data);
         if (!parsed.success) return;
         const msg = parsed.data;
+        if (msg.type === 'siteos:prepare') prepare(msg.payload);
         if (msg.type === 'siteos:render') void render(msg.payload);
         if (msg.type === 'siteos:select') {
           selectedId = msg.sectionId;
@@ -156,9 +240,31 @@ const studioOrigin = import.meta.env.PUBLIC_STUDIO_ORIGIN ?? 'http://localhost:5
         }
       });
 
+      /** The site view behaves like the site: menus open, links go to other pages, forms can be sent. */
+      function follow(event: Event, target: HTMLElement) {
+        const href = target.closest('a')?.getAttribute('href');
+        if (!href?.startsWith('/')) return;
+        event.preventDefault();
+        send({ v: PREVIEW_PROTOCOL_VERSION, type: 'siteos:navigate', slug: href.split('#')[0] || '/' });
+      }
+      root.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const form = event.target as HTMLFormElement;
+        const formId = form.dataset.siteosForm;
+        if (!siteView || !formId) return;
+        const data: Record<string, string | boolean> = {};
+        for (const [k, v] of new FormData(form)) if (typeof v === 'string') data[k] = v;
+        for (const box of form.querySelectorAll<HTMLInputElement>('input[type=checkbox]')) data[box.name] = box.checked;
+        send({ v: PREVIEW_PROTOCOL_VERSION, type: 'siteos:submitted', formId, data });
+        const done = Object.assign(document.createElement('p'), { className: 'success', role: 'status', tabIndex: -1, textContent: form.dataset.success ?? '' });
+        form.replaceWith(done);
+        done.focus();
+      });
+
       // Click = select in the editor; never navigate away from the preview.
       root.addEventListener('click', (event) => {
         const target = event.target as HTMLElement;
+        if (siteView) return follow(event, target);
         event.preventDefault();
         const sectionEl = target.closest<HTMLElement>('[data-section-id]');
         if (!sectionEl?.dataset.sectionId) return;

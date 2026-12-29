@@ -1,3 +1,4 @@
+import { isDemo } from '@/lib/mode';
 import { supabase } from '@/lib/supabase';
 import type { ResizeRequest, ResizeResult } from './resize.worker';
 
@@ -100,8 +101,6 @@ export async function uploadAsset(
       });
   }
 
-  onStage('authorizing');
-  const headers = await authHeaders();
   const meta = {
     siteId,
     filename: file.name,
@@ -118,6 +117,9 @@ export async function uploadAsset(
       height: v.height,
     })),
   };
+  if (isDemo) return (await import('@/demo/backend')).demoStoreAsset(meta, variants);
+  onStage('authorizing');
+  const headers = await authHeaders();
   const auth = await edge<{
     duplicate?: { id: string; filename: string };
     assetId?: string;
@@ -164,7 +166,7 @@ export async function uploadAsset(
 
 /** Remove R2 objects after delete_asset() succeeded. */
 export async function deleteAssetObjects(siteId: string, keys: string[]): Promise<void> {
-  if (!keys.length) return;
+  if (isDemo || !keys.length) return;
   const headers = await authHeaders();
   await edge('/uploads/objects', {
     method: 'DELETE',
@@ -178,5 +180,5 @@ export const ASSET_BASE = import.meta.env.VITE_ASSET_BASE_URL ?? `${EDGE_ORIGIN}
 
 /** Public URL for a stored variant key. */
 export function assetUrl(key: string): string {
-  return `${ASSET_BASE}/${key}`;
+  return key.startsWith('data:') ? key : `${ASSET_BASE}/${key}`;
 }

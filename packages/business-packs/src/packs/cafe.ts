@@ -1,3 +1,4 @@
+import { pantry } from '../images.ts';
 import type { BusinessPack } from '../types.ts';
 
 export const cafe: BusinessPack = {
@@ -17,6 +18,8 @@ export const cafe: BusinessPack = {
     'faq',
     'cta',
   ],
+  hero: { variant: 'background', height: 'large' },
+  images: [pantry.portafilters, pantry.americano, pantry.latte, pantry.coldBrew, pantry.icedCoffee],
   suggestedPages: [
     {
       key: 'home',
@@ -69,6 +72,7 @@ export const cafe: BusinessPack = {
         'Single-origin beans roasted in small batches, pastries baked before sunrise, and a corner table with your name on it.',
       primaryCta: 'Find us',
       secondaryCta: 'See the menu',
+      secondaryPage: 'menu',
     },
     about: {
       eyebrow: 'Our story',

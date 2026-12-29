@@ -60,7 +60,7 @@ const alignment = p.variant === 'centered' ? 'center' : p.alignment;
   /* heights */
   .h-compact .inner { min-height: 0; }
   .h-standard .inner { min-height: 30rem; }
-  .h-large .inner { min-height: 42rem; }
+  .h-large .inner { min-height: min(42rem, 80svh); }
   .h-full .inner { min-height: calc(100svh - var(--section-spacing) * 2); }
 
   /* split: media sits on a soft tinted plate so it reads as placed, not pasted */
@@ -69,6 +69,7 @@ const alignment = p.variant === 'centered' ? 'center' : p.alignment;
   .v-split.has-media .inner { position: relative; }
   @media (min-width: 900px) {
     .v-split.has-media .inner { grid-template-columns: 1.05fr .95fr; }
+    .v-split.h-large .media { aspect-ratio: 1; }
     .v-split.media-left .media { order: -1; }
     .v-split.media-left .media::before { inset: 6% 6% -6% -4%; }
   }
@@ -80,17 +81,29 @@ const alignment = p.variant === 'centered' ? 'center' : p.alignment;
   /* background */
   .v-background .bg { position: absolute; inset: 0; }
   .v-background .bg :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .v-background .bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / .78) 0%, rgb(0 0 0 / .35) 55%, rgb(0 0 0 / .2) 100%); }
+  .v-background .bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / .84) 0%, rgb(0 0 0 / .52) 50%, rgb(0 0 0 / .12) 100%); }
   .v-background .inner { position: relative; padding-block: var(--section-spacing); }
-  .v-background .copy { color: #fff; --section-muted: rgb(255 255 255 / .84); }
+  .v-background .copy { color: #fff; --section-fg: #fff; --section-muted: rgb(255 255 255 / .84); }
+  /* A photo is dark under every theme, so its buttons cannot follow the theme's own light and dark. */
+  .v-background .actions :global(.btn-filled) { background: #fff; color: #111; border-color: #fff; }
+  .v-background .actions :global(.btn-filled:hover) { background: #e9e9e9; }
   .v-background .copy .eyebrow { color: #fff; }
   .v-background .copy h1 { text-shadow: 0 2px 30px rgb(0 0 0 / .25); }
+  .v-background.h-large .inner, .v-background.h-full .inner { align-items: end; padding-bottom: 0; }
+  .v-background.h-large .copy h1 { font-size: clamp(2.4rem, calc(1.1rem + 4.2vw), 5.25rem); line-height: 1; }
+  /* Beside a left-aligned text the rest of the photo keeps its light. */
+  @media (min-width: 900px) {
+    .v-background.align-left .copy { max-width: 46rem; }
+    .v-background.align-left .bg::after { background: radial-gradient(105% 130% at 0% 100%, rgb(0 0 0 / .86) 0%, rgb(0 0 0 / .66) 42%, rgb(0 0 0 / 0) 78%); }
+  }
 
   /* editorial: oversized headline, supporting text and actions offset right, media full-width below */
   .v-editorial .inner { align-items: end; gap: clamp(2rem, 4vw, 3.5rem); }
   .v-editorial .copy { max-width: none; }
   .v-editorial .copy h1 { max-width: 14ch; }
   .v-editorial .media { aspect-ratio: 21 / 9; }
+  /* a large editorial hero without media: the headline is the picture */
+  .v-editorial.no-media.h-large .copy h1 { font-size: clamp(3.1rem, calc(1rem + 7.2vw), 8rem); line-height: .96; max-width: 13ch; letter-spacing: -.035em; }
   @media (min-width: 900px) {
     .v-editorial.has-media .inner { grid-template-columns: 1fr; }
     .v-editorial .copy { display: grid; grid-template-columns: 3fr 2fr; column-gap: 3rem; align-items: end; }
@@ -98,5 +111,8 @@ const alignment = p.variant === 'centered' ? 'center' : p.alignment;
     .v-editorial .copy h1 { grid-column: 1; }
     .v-editorial .copy p:not(.eyebrow), .v-editorial .copy .actions { grid-column: 2; }
     .v-editorial .copy p:not(.eyebrow) { padding-bottom: .35rem; }
+    .v-editorial.no-media.h-large .copy { row-gap: 2.5rem; }
+    .v-editorial.no-media.h-large .copy h1 { grid-column: 1 / -1; }
+    .v-editorial.no-media.h-large .copy p:not(.eyebrow) { grid-column: 1; padding: 0; }
   }
 </style>

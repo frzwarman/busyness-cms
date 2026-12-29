@@ -4,13 +4,42 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
-    <title>SiteOS Studio</title>
+    <title>SiteOS. A website for your business, no account</title>
+    <meta name="description" content="Pick a business and a style and a finished website slides in. Make it yours in the real editor, in this browser, without an account." />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="SiteOS. A website for a café, before the coffee is cold." />
+    <meta property="og:description" content="Pick a business, get a finished website, edit it in the browser. No account." />
+    <meta property="og:url" content="https://siteos.farizwarman.id/" />
+    <meta property="og:image" content="https://siteos.farizwarman.id/door/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The SiteOS front door beside a finished café website" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script>
-      try { if (localStorage.getItem('siteos:studio-theme') === 'dark' || (!localStorage.getItem('siteos:studio-theme') && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); } catch {}
+      // Before the first paint: dark or light (the demo opens dark), and whether this is the front door (lib/mode.ts).
+      (() => {
+        const root = document.documentElement;
+        const demo = /^\/demo(\/|$)/.test(location.pathname);
+        let theme = null;
+        try { theme = localStorage.getItem(demo ? 'siteos:demo:theme' : 'siteos:studio-theme'); } catch {}
+        if (theme === 'dark' || (!theme && (demo || matchMedia('(prefers-color-scheme: dark)').matches))) root.classList.add('dark');
+        let known = false;
+        try { known = Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch {}
+        if (demo || known || !/^\/(login)?$/.test(location.pathname) || /[?&]code=|access_token=/.test(location.href)) root.classList.add('no-door');
+      })();
     </script>
+    <style>.no-door .door-first { display: none; }</style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="door door-first">
+        <div class="door-top"><span class="door-logo"><span>S</span>SiteOS</span></div>
+        <h1 class="door-line">A website for <span><em>a&nbsp;café</em>, before the coffee is cold.</span></h1>
+        <div class="door-pick"><a class="door-go" href="/demo?pack=cafe&amp;preset=editorial">Make it yours, no account</a></div>
+        <div class="door-site"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -20,8 +20,18 @@ export function content(): ContentSource {
   if (source) return source;
   const url = import.meta.env.SUPABASE_URL;
   const key = import.meta.env.SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key)
-    throw new Error('Renderer needs SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (see .env.example).');
+  if (!url || !key) {
+    // The door-only deployment: the preview answers, no site is published here, so every public address is a 404.
+    console.warn(
+      'No SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY: published sites are off, the preview works.',
+    );
+    source = {
+      getSite: async () => null,
+      getPage: async () => null,
+      getRedirect: async () => null,
+    };
+    return source;
+  }
   const raw = createSupabaseContentSource(url, key);
   source = {
     getSite: async (slug) => resolveAssetUrls(await raw.getSite(slug), ASSET_BASE),
