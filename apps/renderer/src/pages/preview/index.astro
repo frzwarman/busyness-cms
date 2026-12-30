@@ -5,7 +5,8 @@
  */
 Astro.response.headers.set('Cache-Control', 'no-store');
 Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
-const studioOrigin = import.meta.env.PUBLIC_STUDIO_ORIGIN ?? 'http://localhost:5180';
+// The public address is always allowed: a build whose PUBLIC_STUDIO_ORIGIN names only the workers.dev one left the preview waiting.
+const studioOrigin = [import.meta.env.PUBLIC_STUDIO_ORIGIN ?? 'http://localhost:5180', 'https://siteos.farizwarman.id'].join(',');
 ---
 <!doctype html>
 <html lang="en">
